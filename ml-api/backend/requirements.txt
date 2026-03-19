@@ -1,0 +1,27 @@
+# Backend Python Dependencies
+# Production dependencies
+
+# FastAPI framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+
+# Pydantic for validation
+pydantic==2.10.5
+pydantic-settings==2.7.1
+
+# ML/AI libraries
+torch==2.5.1
+numpy==1.26.4
+
+# Logging and monitoring
+python-json-logger==2.0.7
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Optional system monitoring
+psutil==5.9.8
+
+# Image processing (if needed)
+Pillow==10.2.0

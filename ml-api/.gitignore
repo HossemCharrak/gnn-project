@@ -1,0 +1,36 @@
+# Node modules
+frontend/node_modules
+frontend/.next
+frontend/.env.local
+frontend/out
+
+# Python
+backend/__pycache__
+backend/*.pyc
+backend/.pytest_cache
+backend/venv
+backend/.env
+
+# Models
+models/*.pth
+models/*.pt
+
+# Logs
+logs/
+*.log
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.bak
+*.tmp

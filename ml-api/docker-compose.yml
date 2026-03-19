@@ -1,0 +1,75 @@
+# Docker Compose Configuration
+# Orchestrates frontend and backend services
+
+version: "3.8"
+
+services:
+  # Backend API
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ml-api-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=ML Inference API
+      - VERSION=1.0.0
+      - ENVIRONMENT=production
+      - DEBUG=false
+      - MODEL_PATH=/app/models/lightgcn_model.pth
+      - MODEL_NUM_USERS=610
+      - MODEL_NUM_ITEMS=9724
+      - MODEL_EMBEDDING_DIM=64
+      - MODEL_NUM_LAYERS=3
+      - DEVICE=cpu # Change to 'cuda' if GPU available
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+      - CORS_ORIGINS=["http://localhost:3000"]
+    volumes:
+      # Mount model directory
+      - ./models:/app/models:ro
+      # Mount logs directory
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - ml-network
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=http://localhost:8000
+    container_name: ml-api-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - ml-network
+
+networks:
+  ml-network:
+    driver: bridge
+
+volumes:
+  model-data:
+    driver: local

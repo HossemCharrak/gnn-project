@@ -1,0 +1,61 @@
+# Docker Compose for Development
+# Includes hot-reload and development tools
+
+version: "3.8"
+
+services:
+  # Backend API (Development)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ml-api-backend-dev
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=ML Inference API
+      - VERSION=1.0.0
+      - ENVIRONMENT=development
+      - DEBUG=true
+      - MODEL_PATH=/app/models/lightgcn_model.pth
+      - DEVICE=cpu
+      - LOG_LEVEL=DEBUG
+      - LOG_FORMAT=text
+      - CORS_ORIGINS=["http://localhost:3000"]
+    volumes:
+      # Mount source code for hot reload
+      - ./backend/app:/app/app
+      - ./models:/app/models:ro
+      - ./logs:/app/logs
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - ml-network-dev
+
+  # Frontend (Development)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dependencies # Stop at dependencies stage
+    container_name: ml-api-frontend-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NODE_ENV=development
+    volumes:
+      # Mount source code for hot reload
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/package.json:/app/package.json
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    depends_on:
+      - backend
+    networks:
+      - ml-network-dev
+
+networks:
+  ml-network-dev:
+    driver: bridge
